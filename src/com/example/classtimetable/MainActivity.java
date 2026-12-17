@@ -56,6 +56,23 @@ public class MainActivity extends Activity {
     /** JS bridge: schedule/cancel native reminder alarms that fire when the app is closed. */
     class RemindersBridge {
         @JavascriptInterface
+        public void requestPermission() {
+            try {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            if (Build.VERSION.SDK_INT >= 33
+                                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                                    != PackageManager.PERMISSION_GRANTED) {
+                                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
+                            }
+                        } catch (Exception ignored) {}
+                    }
+                });
+            } catch (Exception ignored) {}
+        }
+
+        @JavascriptInterface
         public void schedule(int id, String title, long atMs) {
             try {
                 final MainActivity a = MainActivity.this;
