@@ -138,6 +138,13 @@
 .week{grid-template-columns:1fr!important;grid-auto-flow:row!important;overflow:visible!important;scroll-snap-type:none!important}
 .col{min-width:0}
 .teacher{white-space:nowrap!important;overflow:hidden;text-overflow:ellipsis}
+
+body.ready .app>*{animation:rise .5s both}
+body.ready .app>*:nth-child(2){animation-delay:.08s}
+body.ready .app>*:nth-child(3){animation-delay:.16s}
+body.ready .app>*:nth-child(4){animation-delay:.24s}
+body.ready .app>*:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -526,7 +533,7 @@ if(location.protocol.startsWith('http')&&'serviceWorker' in navigator){
 <script>(function(){
 var e=document.getElementById('entry');if(!e)return;
 var done=false;
-function finish(){if(done)return;done=true;e.classList.add('gone');
+function finish(){if(done)return;done=true;e.classList.add('gone');document.body.classList.add('ready');
   var o=document.getElementById('loginOverlay');
   if(o&&o.dataset.pending==='1'){o.style.display='flex';o.dataset.pending='0'}}
 e.addEventListener('click',finish);
