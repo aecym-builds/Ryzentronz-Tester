@@ -29,6 +29,9 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setLoadWithOverviewMode(false);
         s.setTextZoom(100);
+        s.setSupportZoom(false);
+        s.setBuiltInZoomControls(false);
+        s.setDisplayZoomControls(false);
         s.setUseWideViewPort(true);
         s.setAllowFileAccess(true);
         s.setAllowFileAccessFromFileURLs(false);
