@@ -323,46 +323,54 @@ function pixStart(name){
   })();
 }
 
-/* Pixel city skyline background, like reference: dark sky, moon, lit windows. */
+/* ASCII city skyline: generated at runtime, zero stored art. */
 (function(){
   const cv=document.getElementById('cityBg');if(!cv)return;
-  const ctx=cv.getContext('2d');const S=3;
-  let W,H,buildings=[],stars=[];
+  const ctx=cv.getContext('2d');
+  let W,H,cols,rows,buildings=[],stars=[];
+  const CW=9,CH=15;
   function build(){
-    W=cv.width=Math.ceil(innerWidth/S);H=cv.height=Math.ceil(innerHeight/S);
+    W=cv.width=innerWidth;H=cv.height=innerHeight;
+    cols=Math.ceil(W/CW);rows=Math.ceil(H/CH);
     buildings=[];let x=0;
-    while(x<W){const w=14+Math.random()*22,h=H*(.18+Math.random()*.3);
-      const wins=[];for(let wy=H-h+4;wy<H-4;wy+=4)for(let wx=x+2;wx<x+w-2;wx+=4)
-        if(Math.random()<.38)wins.push({x:wx,y:wy,c:['#facc15','#67e8f9','#f9a8d4','#ffffff'][(Math.random()*4)|0],ph:Math.random()*6.28});
-      buildings.push({x,w,h,wins,ant:Math.random()<.5});x+=w+2}
-    stars=Array.from({length:70},()=>({x:Math.random()*W,y:Math.random()*H*.55,ph:Math.random()*6.28}));
+    while(x<cols){const w=5+(Math.random()*7|0),h=rows*(.2+Math.random()*.32);
+      const wins={};
+      for(let wy=rows-h+1;wy<rows-1;wy++)for(let wx=x+1;wx<x+w-1;wx++)
+        if(Math.random()<.34)wins[wx+','+wy]=['#facc15','#67e8f9','#f9a8d4','#ffffff'][(Math.random()*4)|0];
+      buildings.push({x,w,h,wins,ant:Math.random()<.5});x+=w+1}
+    stars=Array.from({length:60},()=>({x:Math.random()*cols|0,y:Math.random()*rows*.5|0}));
   }
   build();addEventListener('resize',build);
+  ctx.font='bold 13px monospace';ctx.textBaseline='top';
   let t=0;
   (function loop(){
     requestAnimationFrame(loop);if(document.hidden)return;t++;
     const g=ctx.createLinearGradient(0,0,0,H);
-    g.addColorStop(0,'#070714');g.addColorStop(.55,'#14102a');g.addColorStop(.82,'#3b1d3a');g.addColorStop(1,'#57284a');
+    g.addColorStop(0,'#070714');g.addColorStop(.6,'#17102e');g.addColorStop(1,'#47204a');
     ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-    for(const st of stars){ctx.globalAlpha=.3+.7*Math.abs(Math.sin(t/40+st.ph));ctx.fillStyle='#fff';ctx.fillRect(st.x|0,st.y|0,1,1)}
+    ctx.font='bold 13px monospace';
+    for(const st of stars){ctx.globalAlpha=.25+.75*Math.abs(Math.sin(t/45+st.x));ctx.fillStyle='#cbd5e1';ctx.fillText('.',st.x*CW,st.y*CH)}
     ctx.globalAlpha=1;
-    /* pixel moon */
-    const mx=W*.68,my=H*.72,mr=Math.min(W,H)*.16;
+    /* ASCII moon */
+    const mx=cols*.66,my=rows*.7,mr=Math.min(cols,rows)*.34;
     ctx.fillStyle='#e8a07a';
-    for(let y=-mr;y<mr;y++)for(let x=-mr;x<mr;x++)if(x*x+y*y<mr*mr)ctx.fillRect((mx+x)|0,(my+y)|0,1,1);
+    for(let y=-mr;y<mr;y++)for(let x=-mr*2;x<mr*2;x++){
+      const d=(x/2)*(x/2)+y*y;
+      if(d<mr*mr)ctx.fillText(d>mr*mr*.72?'#':'@',(mx+x)*CW,(my+y)*CH);
+    }
     for(const b of buildings){
-      ctx.fillStyle='#0a0a14';ctx.fillRect(b.x,H-b.h,b.w,b.h);
-      if(b.ant){ctx.fillRect(b.x+b.w/2,H-b.h-7,1,7);
-        ctx.globalAlpha=(t>>5)%2?1:.15;ctx.fillStyle='#ef4444';ctx.fillRect(b.x+b.w/2-1,H-b.h-8,2,2);ctx.globalAlpha=1}
-      for(const wn of b.wins){ctx.globalAlpha=.35+.65*Math.abs(Math.sin(t/55+wn.ph));ctx.fillStyle=wn.c;ctx.fillRect(wn.x,wn.y,2,2)}
+      const top=rows-b.h;
+      ctx.fillStyle='#0a0a16';
+      for(let y=top;y<rows;y++)for(let x=b.x;x<b.x+b.w;x++)ctx.fillText('#',x*CW,y*CH);
+      if(b.ant){ctx.fillStyle='#334155';ctx.fillText('|',(b.x+b.w/2)*CW,(top-1)*CH);
+        ctx.globalAlpha=(t>>5)%2?1:.15;ctx.fillStyle='#ef4444';ctx.fillText('*',(b.x+b.w/2)*CW,(top-2)*CH);ctx.globalAlpha=1}
+      for(const k in b.wins){const[wx,wy]=k.split(',').map(Number);
+        ctx.globalAlpha=.4+.6*Math.abs(Math.sin(t/60+wx*3+wy));
+        ctx.fillStyle=b.wins[k];ctx.fillText(Math.random()<.002?'+':'*',wx*CW,wy*CH)}
       ctx.globalAlpha=1;
     }
-    /* pixel rain of light dots */
-    ctx.fillStyle='rgba(165,243,252,.5)';
-    for(let i=0;i<40;i++){const rx=(i*37+t*.25)%W,ry=(i*53+t*.7)%H;ctx.fillRect(rx|0,ry|0,1,2)}
   })();
 })();
-
 function render(){
   const now=nowInfo();
   const fest=festivalFor(now._ds);
