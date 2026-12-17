@@ -1,12 +1,8 @@
 package com.example.classtimetable.tester;
 
-import android.Manifest;
 import android.app.Activity;
-import android.content.pm.PackageManager;
-import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
-import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
@@ -20,7 +16,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         web = new WebView(this);
-        web.setBackgroundColor(0xFF000000);
+        web.setBackgroundColor(0xFF0E0E12);
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
         setContentView(web);
         WebSettings s = web.getSettings();
@@ -44,27 +40,7 @@ public class MainActivity extends Activity {
                 return !url.startsWith("file:///android_asset/");
             }
         });
-        web.addJavascriptInterface(new RemindersBridge(), "AndroidReminders");
         web.loadUrl("file:///android_asset/index.html");
-    }
-
-    /** JS bridge: schedule/cancel native reminder alarms that fire when the app is closed. */
-    class RemindersBridge {
-        @JavascriptInterface
-        public void schedule(int id, String title, long atMs) {
-            if (Build.VERSION.SDK_INT >= 33
-                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
-            }
-            BootReceiver.save(MainActivity.this, id, title, atMs);
-            ReminderReceiver.schedule(MainActivity.this, id, title, atMs);
-        }
-
-        @JavascriptInterface
-        public void cancel(int id) {
-            BootReceiver.remove(MainActivity.this, id);
-            ReminderReceiver.cancel(MainActivity.this, id);
-        }
     }
 
     @Override
