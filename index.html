@@ -471,7 +471,7 @@ try{if(!localStorage.getItem('widgetTipSeen'))document.getElementById('widgetTip
  btn.onclick=enter;
  inp.addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
  document.getElementById('switchBtn').onclick=()=>{currentUser=null;try{localStorage.removeItem('ryz_tester_user')}catch(e){}batch=null;inp.value='';document.querySelectorAll('.batch-btn').forEach(x=>x.classList.remove('on'));sync();ov.style.display='flex';render()};
- if(!currentUser)ov.style.display='flex';else ov.style.display='none';
+ ov.style.display='none';
 })();
 /* Reminders: localStorage list + native alarms via AndroidReminders bridge. */
 function loadRems(){try{return JSON.parse(localStorage.getItem('ryz_reminders'))||[]}catch(e){return[]}}
@@ -504,6 +504,16 @@ if(location.protocol.startsWith('http')&&'serviceWorker' in navigator){
 }
 </script>
 
-<script>(function(){var e=document.getElementById('entry');if(!e)return;function kill(){e.classList.add('gone')}e.addEventListener('click',kill);setTimeout(kill,2000)})();</script>
+<script>(function(){
+var e=document.getElementById('entry');if(!e)return;
+var done=false;
+function finish(){if(done)return;done=true;e.classList.add('gone');
+  var o=document.getElementById('loginOverlay');
+  if(o&&o.dataset.pending==='1'){o.style.display='flex';o.dataset.pending='0'}}
+e.addEventListener('click',finish);
+setTimeout(finish,2000);          // animation always completes
+var o=document.getElementById('loginOverlay');
+if(o&&getComputedStyle(o).display==='none'&&!localStorage.getItem('ryz_tester_user'))o.dataset.pending='1';
+})();</script>
 </body>
 </html>
