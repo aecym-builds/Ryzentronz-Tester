@@ -380,7 +380,7 @@ function render(){
   document.body.classList.toggle('fest',!!fest);
   const hr=Math.floor(now.min/60);
   const greet=(hr>=5&&hr<12)?'Subodayam':(hr>=12&&hr<17)?'Subha Madhyanam':(hr>=17&&hr<21)?'Subha Sayantram':'Subha Rathri';
-  document.getElementById('brand').textContent=currentUser?('Dr. '+currentUser.name):(greet+' Ryzentronz');
+  document.getElementById('brand').textContent=currentUser?(greet+', Dr. '+currentUser.name):(greet+' Ryzentronz');
   document.getElementById('batchTag').textContent=currentUser?('Batch '+currentUser.batch):'';
   document.getElementById('switchBtn').style.display=currentUser?'flex':'none';
   document.getElementById('date').textContent=now.date;
