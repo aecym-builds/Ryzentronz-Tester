@@ -120,7 +120,7 @@
 #tutorial h2{margin:0 0 14px;font-size:21px}#tutorial p{font-size:14px;line-height:1.65;color:#C9C9D6}
 #tutorial button{border:0;background:#B8329B;color:#fff;font-weight:800;padding:12px 22px;border-radius:14px;cursor:pointer;margin-top:10px}
 #entry{position:fixed;inset:0;z-index:300;background:#000;display:flex;align-items:center;justify-content:center;overflow:hidden}
-.starR{position:relative;font-size:min(62vw,300px);line-height:1;color:#E8EAF2;text-shadow:0 0 18px #fff,0 0 55px #9db4ff;animation:starIn 2s cubic-bezier(.2,.9,.25,1) forwards}.starR span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.34em;font-weight:900;color:#0a0a12;text-shadow:none;font-family:Georgia,serif}
+#entry video{width:100%;height:100%;object-fit:cover}.starR{position:relative;font-size:min(62vw,300px);line-height:1;color:#E8EAF2;text-shadow:0 0 18px #fff,0 0 55px #9db4ff;animation:starIn 2s cubic-bezier(.2,.9,.25,1) forwards}.starR span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:.34em;font-weight:900;color:#0a0a12;text-shadow:none;font-family:Georgia,serif}
 #entry .shine{position:absolute;inset:0;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.28) 50%,transparent 58%);transform:translateX(-120%);animation:shine .7s .55s ease forwards;pointer-events:none}
 @keyframes starIn{0%{transform:translateX(-120vw) rotate(-160deg) scale(.4);opacity:0}35%{transform:translateX(0) rotate(0deg) scale(1);opacity:1}70%{transform:translateX(0) rotate(0deg) scale(1);opacity:1}100%{transform:translateX(120vw) rotate(160deg) scale(.4);opacity:0}}
 @keyframes shine{to{transform:translateX(120%)}}
@@ -135,15 +135,15 @@
 </head>
 <body>
 <script>window.onerror=function(){var e=document.getElementById('entry');if(e)e.classList.add('gone');var o=document.getElementById('loginOverlay');if(o&&!window.__logged)o.style.display='flex'};</script>
-<div id="entry"><div class="starR">★<span>R</span></div><div class="shine"></div></div>
+<div id="entry"><video src="entry.mp4" autoplay muted playsinline preload="auto"></video></div>
 <canvas id="cityBg"></canvas>
 <canvas id="pixFx"></canvas>
 
 <div class="app">
   <div class="top">
     <div>
-      <div class="helio">RYZENTRONZ</div><h1 class="brand" id="brand">Ryzentronz</h1>
-      <div class="date" id="date">—</div><div id="batchTag"></div>
+      <h1 class="brand" id="brand">Ryzentronz</h1>
+      <div id="batchTag"></div>
       
     </div>
     <div class="head-right"><button class="egg star-btn" id="starBtn" title="Reminders">★</button><div class="brainwash-wrap"><img class="brainwash-poster" src="brainwash_poster.jpg" alt=""><video class="brainwash" src="brainwash.mp4" poster="brainwash_poster.jpg" autoplay muted loop playsinline preload="auto"></video></div><button class="egg" id="switchBtn" title="Switch user" style="display:none">⇄</button></div>
@@ -159,7 +159,6 @@
 <div id="festPicker" style="display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px"></div>
 </div>
 <div id="festBanner" style="display:none;border-radius:20px;padding:14px 16px;text-align:center;margin-top:12px"><div id="festMsg" style="font-size:19px;font-weight:900;text-shadow:0 2px 8px rgba(0,0,0,.4)"></div><div id="festSub" style="font-size:11px;opacity:.92;margin-top:3px"></div></div>
-<div id="widgetTip" style="display:none;background:linear-gradient(135deg,#B8329B,#F0544F);border-radius:20px;padding:14px;margin:18px 0 0"><div style="font-size:14px;font-weight:800">Widget add chesko</div><div style="font-size:11px;color:rgba(255,255,255,.85);margin-top:4px">Home screen long-press → Widgets → Ryzentronz. Class / leisure line akkade kanipisthundi.</div><button onclick="dismissTip()" style="margin-top:10px;border:0;background:#fff;color:#B8329B;font-weight:800;font-size:12px;padding:8px 14px;border-radius:12px;cursor:pointer">Sare, chesa</button></div>
   <div class="stats" id="stats"></div>
 
   <div class="toggle">
@@ -422,7 +421,7 @@ function render(){
   document.getElementById('brand').textContent=currentUser?(greet+', Dr. '+currentUser.name):(greet+' Ryzentronz');
   document.getElementById('batchTag').textContent=currentUser?('Batch '+currentUser.batch):'';
   document.getElementById('switchBtn').style.display=currentUser?'flex':'none';
-  document.getElementById('date').textContent=now.date;
+  
   
   const cur=stateOf(now.day,now),items=DAYS[now.day].items;
   const ll=cur>=0?null:leisureLine(now);const status=cur>=0?'Now · '+items[cur].sub:(ll?ll[0]:(items.length?'Classes over':'No classes today'));const statusBg=ll?ll[1]:'';
@@ -454,8 +453,6 @@ function closeEgg(){const m=document.getElementById('eggModal');if(m)m.remove()}
 document.addEventListener('keydown',e=>{if(e.key==='Escape')closeEgg()});
 document.addEventListener('visibilitychange',()=>{const v=document.querySelector('.brainwash');if(!v)return;if(document.hidden)v.pause();else v.play().catch(()=>{})});
 (()=>{const v=document.querySelector('.brainwash');if(!v)return;const show=()=>v.classList.add('ready');v.addEventListener('playing',show);v.addEventListener('canplay',show);if(v.readyState>=3)show();v.play().catch(()=>{})})();
-function dismissTip(){try{localStorage.setItem('widgetTipSeen','1')}catch(e){}document.getElementById('widgetTip').style.display='none'}
-try{if(!localStorage.getItem('widgetTipSeen'))document.getElementById('widgetTip').style.display='block'}catch(e){}
 /* Tester controls: date+time override and festival jump picker. */
 (()=>{const td=document.getElementById('testDate'),tt=document.getElementById('testTime'),tl=document.getElementById('testTimeLbl');
  const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
