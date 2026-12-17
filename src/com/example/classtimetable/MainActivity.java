@@ -52,18 +52,36 @@ public class MainActivity extends Activity {
     class RemindersBridge {
         @JavascriptInterface
         public void schedule(int id, String title, long atMs) {
-            if (Build.VERSION.SDK_INT >= 33
-                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
-            }
-            BootReceiver.save(MainActivity.this, id, title, atMs);
-            ReminderReceiver.schedule(MainActivity.this, id, title, atMs);
+            try {
+                final MainActivity a = MainActivity.this;
+                final int fid = id; final String ft = title; final long fat = atMs;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        try {
+                            if (Build.VERSION.SDK_INT >= 33
+                                    && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                                    != PackageManager.PERMISSION_GRANTED) {
+                                requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
+                            }
+                            BootReceiver.save(a, fid, ft, fat);
+                            ReminderReceiver.schedule(a, fid, ft, fat);
+                        } catch (Exception ignored) {}
+                    }
+                });
+            } catch (Exception ignored) {}
         }
 
         @JavascriptInterface
         public void cancel(int id) {
-            BootReceiver.remove(MainActivity.this, id);
-            ReminderReceiver.cancel(MainActivity.this, id);
+            try {
+                final MainActivity a = MainActivity.this; final int fid = id;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        try { BootReceiver.remove(a, fid); ReminderReceiver.cancel(a, fid); }
+                        catch (Exception ignored) {}
+                    }
+                });
+            } catch (Exception ignored) {}
         }
     }
 
