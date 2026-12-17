@@ -109,6 +109,20 @@
   @keyframes shine{to{transform:translateX(120%)}}
   #entry.gone{display:none}
   #pixFx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;image-rendering:pixelated}
+
+#loginOverlay{position:fixed;inset:0;z-index:200;background:rgba(8,8,12,.92);display:none;align-items:center;justify-content:center;padding:20px}
+.login-card{background:#1C1C22;border:1px solid #333;border-radius:24px;padding:28px 22px;width:100%;max-width:380px;text-align:center}
+.login-card h2{margin:0 0 4px;font-size:22px}
+.login-card p{margin:0 0 18px;font-size:11px;color:#8E8E9C}
+#loginName{width:100%;background:#0E0E12;color:#fff;border:1px solid #3a3a48;border-radius:14px;padding:13px 14px;font-size:15px;outline:none}
+#loginName:focus{border-color:#B8329B}
+.batch-row{display:flex;gap:8px;justify-content:center;margin:16px 0 4px}
+.batch-btn{flex:1;border:1px solid #3a3a48;background:#0E0E12;color:#bbb;font-weight:800;font-size:14px;padding:11px 0;border-radius:12px;cursor:pointer}
+.batch-btn.on{background:linear-gradient(135deg,#B8329B,#F0544F);color:#fff;border-color:transparent}
+#loginBtn{width:100%;margin-top:18px;border:0;background:linear-gradient(135deg,#B8329B,#F0544F);color:#fff;font-weight:800;font-size:14px;padding:13px 0;border-radius:14px;cursor:pointer;opacity:.45}
+#loginBtn.ready{opacity:1}
+.login-lab{font-size:10px;letter-spacing:.1em;color:#8E8E9C;text-transform:uppercase;text-align:left;margin:16px 0 0}
+#batchTag{font-size:10px;font-weight:800;color:#F3B8E6;letter-spacing:.06em;margin-top:2px}
 </style>
 </head>
 <body>
@@ -120,10 +134,10 @@
   <div class="top">
     <div>
       <h1 class="brand" id="brand">Ryzentronz</h1>
-      <div class="date" id="date">—</div>
+      <div class="date" id="date">—</div><div id="batchTag"></div>
       <div class="clock" id="clock">—</div>
     </div>
-    <div class="head-right"><div class="brainwash-wrap"><img class="brainwash-poster" src="brainwash_poster.jpg" alt=""><video class="brainwash" src="brainwash.mp4" poster="brainwash_poster.jpg" autoplay muted loop playsinline preload="auto"></video></div><button class="egg" onclick="openEgg()" title="Surprise">🥚</button></div>
+    <div class="head-right"><div class="brainwash-wrap"><img class="brainwash-poster" src="brainwash_poster.jpg" alt=""><video class="brainwash" src="brainwash.mp4" poster="brainwash_poster.jpg" autoplay muted loop playsinline preload="auto"></video></div><button class="egg" onclick="openEgg()" title="Surprise">🥚</button><button class="egg" id="switchBtn" title="Switch user" style="display:none">⇄</button></div>
   </div>
 
   <div id="testerBar" style="background:#1C1C22;border:1px solid #333;border-radius:20px;padding:14px;margin-top:16px">
@@ -149,6 +163,17 @@
   <div style="text-align:center;font-size:13px;font-weight:800;letter-spacing:.04em;color:var(--dim);margin-top:34px"><s>Unity</s> is strength</div>
   <div style="text-align:center;font-size:11px;color:var(--dim);margin-top:6px">issues/ideas unte text me 😉</div>
 </div>
+
+<div id="loginOverlay"><div class="login-card">
+<h2>Ryzentronz Tester</h2><p>Who are you, doctor?</p>
+<input id="loginName" type="text" placeholder="Enter your name" list="nameList" autocomplete="off">
+<datalist id="nameList"></datalist>
+<div class="login-lab">Choose your batch</div>
+<div class="batch-row" id="batchRow">
+<button class="batch-btn" data-b="A">A</button><button class="batch-btn" data-b="B">B</button><button class="batch-btn" data-b="C">C</button><button class="batch-btn" data-b="D">D</button>
+</div>
+<button id="loginBtn">Enter</button>
+</div></div>
 
 <script>
 const C=(s,e,sub,t)=>({s:start(s),e:start(e),label:fmt(start(s))+' – '+fmt(start(e)),short:fmt(start(s)),sub,t});
@@ -194,6 +219,10 @@ const FEST=[
 {n:'Diwali',e:'🪔',msg:'Happy Diwali',g:'linear-gradient(160deg,#7F1D1D,#F59E0B)',s:'2027-10-29'},
 {n:'Christmas',e:'🎄',msg:'Merry Christmas',g:'linear-gradient(160deg,#B91C1C,#15803D)',s:'2027-12-25'}
 ];
+const ROSTER_RAW=["Maheswari", "A.Vinodhini", "A.Nuthanasree", "A. Sai Kalpitha", "Hepshiba", "B. Vamshidhar", "Bavigadda Indu", "Bhavana P", "B. Chamundeswari Sonia", "B. Bhargavi", "C.Harish", "C. Mani Sankar", "C.Ashika", "C.Aathreyee", "C.Nikitha", "D.Dency Sreenidhi", "D.Oliva", "D.Hanushadevi", "D. Madhu", "D.John Samuel", "E. Shreya", "E.Venki", "G. Reshma", "G. Bhavana", "G.Gowri Priya", "G.Monitha Lakshmi Durga", "G.Abhilash", "G.Sravanthi", "G.Dheeraj", "H. Sireesha", "Mihir Teja", "Jagath Kumar", "JC .Suchitha Rao", "Arun Kumar", "K.Nikhitha Sai", "K. Joshika", "K.Bhavya Sree", "K.Varshini", "K. Ritesh Reddy", "K.Sadwitha", "K. Kavya", "K. C. Aiswarya", "K. Sharon Roj Princy", "K.Sai Thanmayee", "K. Sri Rohith", "Arshiya Farheen", "Lakshmi Prasanna", "M. Gayathri", "Muskan Tasneem", "M. Charismanjali", "M.Hema Sreeja", "M.Thanmai", "M. Subhashini", "M.Dharani", "M.sulochana", "M. Disowja", "Nafeesa.S", "N.Pravallika", "N. Surekha", "O. Chaaru Rupa", "P. Samyuktha", "P.Nirupama", "P.Pallavilatha", "P. Jai Priya", "P.Venkata Chinmai", "P.Manasa", "P.Naga Sai Sri", "P. Harshitha", "P. Anupriya", "P. Shashivardan", "P. Swathi", "R.Sharika", "S.Kavya Sri", "S.Aseem Ahmad", "S. Ishrath Saba", "S .Sana Sulthana", "S.Shahistha Anjum", "S.Almaz Saneya", "S. Umera", "S. Zaiba", "S.Likhitha", "S. Anisa", "T.Rasagna", "U.Keerthana", "U.Sravani", "V. Lakshmi Sai Moukthika", "V.Kavya Sree", "V. kotiswar", "V.Siva Vani", "Y. Jahnavi", "Y.Hansitha Uday", "Naga Lakshmi K"];
+const ROSTER=ROSTER_RAW.map(n=>n.replace(/\s+\./g,'.').replace(/\.(?=[A-Za-z])/g,'. ').replace(/\s+/g,' ').trim().split(' ').map(w=>w.length>1?w.charAt(0).toUpperCase()+w.slice(1):w).join(' '));
+function loadUser(){try{return JSON.parse(localStorage.getItem('ryz_tester_user'))}catch(e){return null}}
+let currentUser=loadUser();
 const FV={'Christmas':'christmas','New Year':'newyear','Bhogi':'bhogi','Sankranti':'sankranti','Kanuma':'kanuma','Republic Day':'republic','Maha Shivaratri':'shivaratri','Eid al-Fitr':'eid','Holi':'holi','Good Friday':'goodfriday','Ugadi':'ugadi','Sri Rama Navami':'ramnavami','Hanuman Jayanti':'hanuman','Bakrid':'bakrid','Bonalu':'bonalu','Varalakshmi Vratham':'varalakshmi','Independence Day':'independence','Raksha Bandhan':'rakhi','Krishna Janmashtami':'janmashtami','Vinayaka Chavithi':'vinayaka','Bathukamma':'bathukamma','Dussehra':'dussehra','Diwali':'diwali'};
 function festivalFor(ds){return FEST.find(f=>ds>=f.s&&ds<=(f.en||f.s))||null}
 function playFest(fv){fv.muted=true;const p=fv.play();if(p)p.catch(()=>{const h=()=>fv.play().catch(()=>{});fv.addEventListener('canplay',h,{once:true})})}
@@ -357,18 +386,20 @@ function pixStart(name){
 function render(){
   const now=nowInfo();
   const fest=festivalFor(now._ds);
-  document.body.style.background=fest?fest.g:'';pixStart(fest?fest.n:'');
+  document.body.style.background='';pixStart(fest?fest.n:'');
   const fb=document.getElementById('festBanner');
-  if(fest){fb.style.display='block';fb.style.background=fest.g;document.getElementById('festMsg').textContent=fest.e+' '+fest.msg;document.getElementById('festSub').textContent=now._ds+' · '+fest.n}
+  if(fest){fb.style.display='block';fb.style.background='#1C1C22';fb.style.border='1px solid rgba(255,255,255,.18)';document.getElementById('festMsg').textContent=fest.e+' '+fest.msg;document.getElementById('festSub').textContent=now._ds+' · '+fest.n}
   else fb.style.display='none';
   document.body.classList.toggle('fest',!!fest);
   const hr=Math.floor(now.min/60);
   const greet=(hr>=5&&hr<12)?'Subodayam':(hr>=12&&hr<17)?'Subha Madhyanam':(hr>=17&&hr<21)?'Subha Sayantram':'Subha Rathri';
-  document.getElementById('brand').textContent=greet+' Ryzentronz';
+  document.getElementById('brand').textContent=currentUser?(greet+', Dr. '+currentUser.name):(greet+' Ryzentronz');
+  document.getElementById('batchTag').textContent=currentUser?('Batch '+currentUser.batch):'';
+  document.getElementById('switchBtn').style.display=currentUser?'flex':'none';
   document.getElementById('date').textContent=now.date;
   document.getElementById('clock').textContent=now.time;
   const cur=stateOf(now.day,now),items=DAYS[now.day].items;
-  const ll=cur>=0?null:leisureLine(now);const status=cur>=0?'Now · '+items[cur].sub:(ll?ll[0]:(items.length?'Classes over':'No classes today'));const statusBg=fest?fest.g:(ll?ll[1]:'');
+  const ll=cur>=0?null:leisureLine(now);const status=cur>=0?'Now · '+items[cur].sub:(ll?ll[0]:(items.length?'Classes over':'No classes today'));const statusBg=ll?ll[1]:'';
   document.getElementById('stats').innerHTML=
     '<div class="stat"><div class="k">Today</div><div class="v">'+DAYS[now.day].name+'</div><div class="s">'+items.length+' classes</div></div>'+
     '<div class="stat"'+(statusBg?' style="background:'+statusBg+'"':'')+'><div class="k">Status</div><div class="v">'+status+'</div><div class="s">as of '+now.time+'</div></div>';
@@ -378,8 +409,6 @@ function render(){
     b.textContent=SHORT[i];b.title=d.name;b.onclick=()=>{selected=i;view='day';render()};ds.appendChild(b)});
   document.getElementById('btnWeek').className=view==='week'?'on':'';
   document.getElementById('btnDay').className=view==='day'?'on':'';
-  if(fest){const onB=ds.querySelector('.day-btn.on');if(onB)onB.style.background=fest.g;
-   ['btnWeek','btnDay'].forEach(id=>{const el=document.getElementById(id);if(el.classList.contains('on'))el.style.background=fest.g});}
   const c=document.getElementById('content');
   if(view==='day'){c.innerHTML=timeline(selected,now)}
   else{
@@ -415,6 +444,23 @@ try{if(!localStorage.getItem('widgetTipSeen'))document.getElementById('widgetTip
  tt.oninput=()=>{testMin=+tt.value;if(!testDate)testDate=new Date();lbl();render()};
  document.addEventListener('visibilitychange',()=>{const fv=document.getElementById('festBg');if(!fv)return;if(document.hidden)fv.pause();else if(fv.classList.contains('on'))fv.play().catch(()=>{})});
  document.getElementById('testToday').onclick=()=>{testDate=null;testMin=null;td.value=iso(new Date());tt.value=new Date().getHours()*60+new Date().getMinutes();lbl();render()};
+})();
+/* Login (tester): name + batch, remembered on device. */
+(()=>{const ov=document.getElementById('loginOverlay'),inp=document.getElementById('loginName'),btn=document.getElementById('loginBtn'),dl=document.getElementById('nameList');
+ ROSTER.forEach(n=>{const o=document.createElement('option');o.value=n;dl.appendChild(o)});
+ let batch=null;
+ const sync=()=>{btn.classList.toggle('ready',!!(inp.value.trim()&&batch))};
+ document.querySelectorAll('.batch-btn').forEach(b=>{b.onclick=()=>{batch=b.dataset.b;document.querySelectorAll('.batch-btn').forEach(x=>x.classList.toggle('on',x===b));sync()}});
+ inp.oninput=sync;
+ const enter=()=>{const typed=inp.value.trim().replace(/\s+/g,' ');if(!typed||!batch)return;
+  const canon=ROSTER.find(r=>r.toLowerCase()===typed.toLowerCase())||typed;
+  currentUser={name:canon,batch:batch};
+  try{localStorage.setItem('ryz_tester_user',JSON.stringify(currentUser))}catch(e){}
+  ov.style.display='none';render()};
+ btn.onclick=enter;
+ inp.addEventListener('keydown',e=>{if(e.key==='Enter')enter()});
+ document.getElementById('switchBtn').onclick=()=>{currentUser=null;try{localStorage.removeItem('ryz_tester_user')}catch(e){}batch=null;inp.value='';document.querySelectorAll('.batch-btn').forEach(x=>x.classList.remove('on'));sync();ov.style.display='flex';render()};
+ if(!currentUser)ov.style.display='flex';else ov.style.display='none';
 })();
 render();
 if(location.protocol.startsWith('http')&&'serviceWorker' in navigator){
