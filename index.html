@@ -307,9 +307,9 @@ function pixStart(name){
 function render(){
   const now=nowInfo();
   const fest=festivalFor(now._ds);
-  document.body.style.background=fest?fest.g:'';pixStart(fest?fest.n:'');
+  document.body.style.background='';pixStart(fest?fest.n:'');
   const fb=document.getElementById('festBanner');
-  if(fest){fb.style.display='block';fb.style.background=fest.g;document.getElementById('festMsg').textContent=fest.e+' '+fest.msg;document.getElementById('festSub').textContent=now._ds+' · '+fest.n}
+  if(fest){fb.style.display='block';fb.style.background='#1C1C22';fb.style.border='1px solid rgba(255,255,255,.18)';document.getElementById('festMsg').textContent=fest.e+' '+fest.msg;document.getElementById('festSub').textContent=now._ds+' · '+fest.n}
   else fb.style.display='none';
   const fv=document.getElementById('festBg');
   if(fv){if(fest){const src='fest/'+FV[f.n]+'.mp4';if(fv.getAttribute('src')!==src){fv.setAttribute('src',src);fv.load()}fv.classList.add('on');playFest(fv)}else{fv.classList.remove('on');fv.pause()}}
@@ -322,7 +322,7 @@ function render(){
   document.getElementById('date').textContent=now.date;
   document.getElementById('clock').textContent=now.time;
   const cur=stateOf(now.day,now),items=DAYS[now.day].items;
-  const ll=cur>=0?null:leisureLine(now);const status=cur>=0?'Now · '+items[cur].sub:(ll?ll[0]:(items.length?'Classes over':'No classes today'));const statusBg=fest?fest.g:(ll?ll[1]:'');
+  const ll=cur>=0?null:leisureLine(now);const status=cur>=0?'Now · '+items[cur].sub:(ll?ll[0]:(items.length?'Classes over':'No classes today'));const statusBg=ll?ll[1]:'';
   document.getElementById('stats').innerHTML=
     '<div class="stat"><div class="k">Today</div><div class="v">'+DAYS[now.day].name+'</div><div class="s">'+items.length+' classes</div></div>'+
     '<div class="stat"'+(statusBg?' style="background:'+statusBg+'"':'')+'><div class="k">Status</div><div class="v">'+status+'</div><div class="s">as of '+now.time+'</div></div>';
@@ -332,8 +332,6 @@ function render(){
     b.textContent=SHORT[i];b.title=d.name;b.onclick=()=>{selected=i;view='day';render()};ds.appendChild(b)});
   document.getElementById('btnWeek').className=view==='week'?'on':'';
   document.getElementById('btnDay').className=view==='day'?'on':'';
-  if(fest){const onB=ds.querySelector('.day-btn.on');if(onB)onB.style.background=fest.g;
-   ['btnWeek','btnDay'].forEach(id=>{const el=document.getElementById(id);if(el.classList.contains('on'))el.style.background=fest.g});}
   const c=document.getElementById('content');
   if(view==='day'){c.innerHTML=timeline(selected,now)}
   else{
