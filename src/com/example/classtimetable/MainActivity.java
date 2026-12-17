@@ -2,7 +2,15 @@ package com.example.classtimetable.tester;
 
 import android.Manifest;
 import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
+import android.app.PendingIntent;
+import android.content.DialogInterface;
+import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -11,6 +19,15 @@ import android.webkit.WebSettings;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import java.io.BufferedReader;
+import java.io.InputStreamReader;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.text.SimpleDateFormat;
+import java.util.Locale;
+import java.util.TimeZone;
+import org.json.JSONArray;
+import org.json.JSONObject;
 
 /** Offline WebView wrapper for the Class Timetable app. */
 public class MainActivity extends Activity {
@@ -51,6 +68,101 @@ public class MainActivity extends Activity {
         });
         web.addJavascriptInterface(new RemindersBridge(), "AndroidReminders");
         web.loadUrl("file:///android_asset/index.html");
+        requestNotificationPermission();
+        checkForUpdate();
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 7);
+        }
+    }
+
+    private void checkForUpdate() {
+        new Thread(new Runnable() {
+            @Override public void run() {
+                HttpURLConnection conn = null;
+                try {
+                    long installedAt = getPackageManager().getPackageInfo(getPackageName(), 0).lastUpdateTime;
+                    URL url = new URL("https://api.github.com/repos/aecym-builds/Ryzentronz-Tester/releases/tags/v1.0-test");
+                    conn = (HttpURLConnection) url.openConnection();
+                    conn.setConnectTimeout(5000);
+                    conn.setReadTimeout(5000);
+                    conn.setRequestProperty("Accept", "application/vnd.github+json");
+                    if (conn.getResponseCode() != 200) return;
+                    BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream()));
+                    StringBuilder sb = new StringBuilder();
+                    String line;
+                    while ((line = br.readLine()) != null) sb.append(line);
+                    br.close();
+                    JSONObject rel = new JSONObject(sb.toString());
+                    JSONArray assets = rel.optJSONArray("assets");
+                    if (assets == null) return;
+                    String dlUrl = null;
+                    long remoteMs = 0;
+                    SimpleDateFormat fmt = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
+                    fmt.setTimeZone(TimeZone.getTimeZone("UTC"));
+                    for (int i = 0; i < assets.length(); i++) {
+                        JSONObject a = assets.getJSONObject(i);
+                        if (a.optString("name", "").endsWith(".apk")) {
+                            dlUrl = a.optString("browser_download_url", "");
+                            String upd = a.optString("updated_at", "");
+                            if (!upd.isEmpty()) remoteMs = fmt.parse(upd).getTime();
+                            break;
+                        }
+                    }
+                    if (dlUrl == null || dlUrl.isEmpty() || remoteMs <= installedAt + 60000L) return;
+                    final String finalUrl = dlUrl;
+                    runOnUiThread(new Runnable() {
+                        @Override public void run() {
+                            if (isFinishing()) return;
+                            showUpdateNotification(finalUrl);
+                            new AlertDialog.Builder(MainActivity.this)
+                                    .setTitle("Update available")
+                                    .setMessage("A new Ryzentronz Tester build is available. Download the APK now?")
+                                    .setPositiveButton("Download", new DialogInterface.OnClickListener() {
+                                        @Override public void onClick(DialogInterface d, int w) {
+                                            try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(finalUrl))); }
+                                            catch (Exception ignored) {}
+                                        }
+                                    })
+                                    .setNegativeButton("Later", null)
+                                    .show();
+                        }
+                    });
+                } catch (Exception ignored) {
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            }
+        }).start();
+    }
+
+    private void showUpdateNotification(String url) {
+        try {
+            NotificationManager nm = (NotificationManager) getSystemService(NOTIFICATION_SERVICE);
+            if (nm == null) return;
+            Notification.Builder b;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                nm.createNotificationChannel(new NotificationChannel("updates", "App Updates", NotificationManager.IMPORTANCE_HIGH));
+                b = new Notification.Builder(this, "updates");
+            } else {
+                b = new Notification.Builder(this);
+            }
+            Intent dl = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
+            int flags = PendingIntent.FLAG_UPDATE_CURRENT;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) flags |= PendingIntent.FLAG_IMMUTABLE;
+            PendingIntent pi = PendingIntent.getActivity(this, 99, dl, flags);
+            Notification n = b.setSmallIcon(R.drawable.app_icon)
+                    .setContentTitle("Ryzentronz Update")
+                    .setContentText("New version available — tap to download APK")
+                    .setContentIntent(pi)
+                    .setAutoCancel(true)
+                    .build();
+            nm.notify(9901, n);
+        } catch (Exception ignored) {}
     }
 
     /** JS bridge: schedule/cancel native reminder alarms that fire when the app is closed. */
