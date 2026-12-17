@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#0E0E12">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -144,6 +144,10 @@ body.ready .app>*:nth-child(3){animation-delay:.16s}
 body.ready .app>*:nth-child(4){animation-delay:.24s}
 body.ready .app>*:nth-child(5){animation-delay:.32s}
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+#bottomNav{position:fixed;left:0;right:0;bottom:0;z-index:120;background:rgba(14,14,20,.97);border-top:1px solid #2c2c38;display:flex;padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+#bottomNav button{flex:1;border:0;background:none;color:#8E8E9C;font-size:11px;font-weight:800;padding:8px 2px;border-radius:14px;cursor:pointer}
+#bottomNav button.on{color:#fff;background:#262633}
+body{padding-bottom:96px!important}
 </style>
 </head>
 <body>
@@ -185,10 +189,10 @@ body.ready .app>*:nth-child(5){animation-delay:.32s}
   <div style="text-align:center;font-size:11px;color:var(--dim);margin-top:6px">issues/ideas unte text me 😉</div>
 </div>
 
-<div id="tutorial"><div class="card"><h2>Welcome ra ⭐</h2>
+<div id="tutorial"><div class="card"><h2>Welcome ra</h2>
 <p>★ Star tap chesthe reminders — time set chey, notification vastundi.<br>
 Day tap chesthe aa roju classes.<br>
-Footer egg tap chesthe surprise.</p>
+</p>
 <button id="tutOk">Sare, start</button></div></div>
 <div id="loginOverlay"><div class="login-card">
 <h2>Ryzentronz Tester</h2><p>Who are you, doctor?</p>
@@ -549,5 +553,20 @@ var sb=document.getElementById('starBtn'),timer;
 sb.addEventListener('touchstart',function(){timer=setTimeout(show,650)});
 sb.addEventListener('touchend',function(){clearTimeout(timer)});
 })();</script>
+<nav id="bottomNav">
+<button data-nav="home" class="on">Home</button>
+<button data-nav="week">Week</button>
+<button data-nav="rem">Reminders</button>
+<button data-nav="set">Settings</button>
+</nav>
+<script>(function(){var nav=document.getElementById('bottomNav');
+nav.addEventListener('click',function(e){var b=e.target.closest('button');if(!b)return;
+nav.querySelectorAll('button').forEach(function(x){x.classList.toggle('on',x===b)});
+var k=b.dataset.nav;
+if(k==='home'){window.scrollTo({top:0,behavior:'smooth'})}
+if(k==='week'){var w=document.getElementById('btnWeek');if(w)w.click();window.scrollTo({top:document.body.scrollHeight/3,behavior:'smooth'})}
+if(k==='rem'){var s=document.getElementById('starBtn');if(s)s.click()}
+if(k==='set'){var t=document.getElementById('testerBar');if(t)t.scrollIntoView({behavior:'smooth'})}
+})})();</script>
 </body>
 </html>
