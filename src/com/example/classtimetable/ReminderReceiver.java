@@ -28,10 +28,23 @@ public class ReminderReceiver extends BroadcastReceiver {
         AlarmManager am = (AlarmManager) ctx.getSystemService(Context.ALARM_SERVICE);
         if (am == null) return;
         PendingIntent pi = pending(ctx, id, title);
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
-            am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
-        } else {
-            am.set(AlarmManager.RTC_WAKEUP, atMs, pi);
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && am.canScheduleExactAlarms()) {
+                am.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
+            } else if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
+            } else {
+                am.set(AlarmManager.RTC_WAKEUP, atMs, pi);
+            }
+        } catch (SecurityException e) {
+            // Exact-alarm permission denied: fall back to inexact, never crash.
+            try {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
+                    am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pi);
+                } else {
+                    am.set(AlarmManager.RTC_WAKEUP, atMs, pi);
+                }
+            } catch (Exception ignored) {}
         }
     }
 
