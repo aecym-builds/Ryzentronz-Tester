@@ -90,7 +90,7 @@
 </style>
 </head>
 <body>
-<video id="festBg" muted loop playsinline preload="metadata"></video>
+<video id="festBg" muted loop playsinline autoplay preload="auto"></video>
 <div class="app">
   <div class="top">
     <div>
@@ -171,6 +171,7 @@ const FEST=[
 ];
 const FV={'Christmas':'christmas','New Year':'newyear','Bhogi':'bhogi','Sankranti':'sankranti','Kanuma':'kanuma','Republic Day':'republic','Maha Shivaratri':'shivaratri','Eid al-Fitr':'eid','Holi':'holi','Good Friday':'goodfriday','Ugadi':'ugadi','Sri Rama Navami':'ramnavami','Hanuman Jayanti':'hanuman','Bakrid':'bakrid','Bonalu':'bonalu','Varalakshmi Vratham':'varalakshmi','Independence Day':'independence','Raksha Bandhan':'rakhi','Krishna Janmashtami':'janmashtami','Vinayaka Chavithi':'vinayaka','Bathukamma':'bathukamma','Dussehra':'dussehra','Diwali':'diwali'};
 function festivalFor(ds){return FEST.find(f=>ds>=f.s&&ds<=(f.en||f.s))||null}
+function playFest(fv){fv.muted=true;const p=fv.play();if(p)p.catch(()=>{const h=()=>fv.play().catch(()=>{});fv.addEventListener('canplay',h,{once:true})})}
 let testDate=null,testMin=null;
 function nowInfo(){const real=new Date();const d=testDate?new Date(testDate):real;
  const mins=testMin!=null?testMin:(real.getHours()*60+real.getMinutes());
@@ -210,7 +211,7 @@ function render(){
   if(fest){fb.style.display='block';fb.style.background=fest.g;document.getElementById('festMsg').textContent=fest.e+' '+fest.msg;document.getElementById('festSub').textContent=now._ds+' · '+fest.n}
   else fb.style.display='none';
   const fv=document.getElementById('festBg');
-  if(fv){if(fest){const src='fest/'+FV[f.n]+'.mp4';if(fv.getAttribute('src')!==src){fv.setAttribute('src',src);fv.load()}fv.classList.add('on');fv.play().catch(()=>{})}else{fv.classList.remove('on');fv.pause()}}
+  if(fv){if(fest){const src='fest/'+FV[f.n]+'.mp4';if(fv.getAttribute('src')!==src){fv.setAttribute('src',src);fv.load()}fv.classList.add('on');playFest(fv)}else{fv.classList.remove('on');fv.pause()}}
   document.querySelector('.app').style.background=fest?'rgba(12,12,16,.55)':'';
   const hr=Math.floor(now.min/60);
   const greet=(hr>=5&&hr<12)?'Subodayam':(hr>=12&&hr<17)?'Subha Madhyanam':(hr>=17&&hr<21)?'Subha Sayantram':'Subha Rathri';
