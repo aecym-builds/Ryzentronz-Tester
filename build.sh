@@ -17,6 +17,7 @@ cp "${ROOT}/easter.mp4" "${BUILD}/assets/easter.mp4"
 cp "${ROOT}/manifest.webmanifest" "${BUILD}/assets/manifest.webmanifest"
 cp "${ROOT}/sw.js" "${BUILD}/assets/sw.js"
 cp -r "${ROOT}/icons" "${BUILD}/assets/icons"
+cp -r "${ROOT}/fest" "${BUILD}/assets/fest"
 if [ -f "${ROOT}/brainwash.mp4" ]; then
   cp "${ROOT}/brainwash.mp4" "${BUILD}/assets/brainwash.mp4"
   if [ -f "${ROOT}/brainwash_poster.jpg" ]; then
