@@ -21,7 +21,7 @@
   }
   *{box-sizing:border-box}
   body{margin:0;min-height:100vh;background:var(--bg);color:var(--txt);
-       font-family:Inter,Roboto,"Segoe UI",system-ui,sans-serif;padding:20px 16px 50px}
+       font-family:Roboto,"Noto Sans","Segoe UI",system-ui,-apple-system,sans-serif;padding:20px 16px 50px}
   .app{max-width:980px;margin:0 auto}
 
   .top{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;flex-wrap:nowrap}
@@ -111,6 +111,8 @@
 #loginBtn.ready{opacity:1}
 .login-lab{font-size:10px;letter-spacing:.1em;color:#8E8E9C;text-transform:uppercase;text-align:left;margin:16px 0 0}
 #batchTag{font-size:10px;font-weight:800;color:#F3B8E6;letter-spacing:.06em;margin-top:2px}
+.week{grid-template-columns:1fr;grid-auto-flow:row;overflow:visible;scroll-snap-type:none}
+.col{min-width:0}
 </style>
 </head>
 <body>
@@ -227,10 +229,11 @@ function leisureLine(now){const m=now.min;
  if(m>=1380||m<240)return['Paduko bro',GRAD.paduko];if(m>=240&&m<360)return['Topper lecharu',GRAD.topper];if(m>=360&&m<420)return['nidra chaal ley',GRAD.nidra];if(m>=420&&m<570)return['Proxy veyaru',GRAD.proxy];if(m>=990&&m<1140)return['Rest tisko',GRAD.rest];if(m>=1140&&m<1320)return['Chadukondi 1stuu',GRAD.chadukondi];if(m>=1320&&m<1380)return['Padukunta annav',GRAD.padukunta];return null}
 let view='week',selected=new Date().getDay();
 
+function facultyLabel(t){if(FEMALE.some(f=>t.startsWith(f)))return t+' Madam';if(MALE.some(m=>t.startsWith(m)))return t+' Sir';return t}
 function card(it,cur,i,compact){
   const cls=['card',colorOf(it)];
   const body='<div class="row1"><div class="subject">'+it.sub+'</div>'+(compact?'<div class="time">'+it.short+'</div>':'')+
-    (it.t?'<div class="teacher">'+it.t+'</div>':'')+(i===cur?'<div class="tag">NOW</div>':'')+'</div>';
+    (it.t?'<div class="teacher">'+facultyLabel(it.t)+'</div>':'')+(i===cur?'<div class="tag">NOW</div>':'')+'</div>';
   return '<div class="'+cls.join(' ')+'"><div class="grad"></div>'+body+'</div>';
 }
 function timeline(day,now){
@@ -380,7 +383,7 @@ function render(){
   document.body.classList.toggle('fest',!!fest);
   const hr=Math.floor(now.min/60);
   const greet=(hr>=5&&hr<12)?'Subodayam':(hr>=12&&hr<17)?'Subha Madhyanam':(hr>=17&&hr<21)?'Subha Sayantram':'Subha Rathri';
-  document.getElementById('brand').textContent=currentUser?(greet+', Dr. '+currentUser.name):(greet+' Ryzentronz');
+  document.getElementById('brand').textContent=greet;
   document.getElementById('batchTag').textContent=currentUser?('Batch '+currentUser.batch):'';
   document.getElementById('switchBtn').style.display=currentUser?'flex':'none';
   document.getElementById('date').textContent=now.date;
