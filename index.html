@@ -87,9 +87,11 @@
   @media(max-width:700px){.stats{grid-template-columns:1fr 1fr}.clock{font-size:32px}}
 #festBg{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1;opacity:0;transition:opacity .6s;pointer-events:none}
 #festBg.on{opacity:.55}
+#pixFx{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;image-rendering:pixelated}
 </style>
 </head>
 <body>
+<canvas id="pixFx"></canvas>
 <video id="festBg" muted loop playsinline autoplay preload="auto"></video>
 <div class="app">
   <div class="top">
@@ -203,10 +205,71 @@ function timeline(day,now){
   });
   return h+'</div>';
 }
+
+/* Pixel festival particles: chunky squares only, festival days only. */
+const PIX={
+ 'Christmas':{c:['#ffffff','#dbeafe','#fca5a5','#86efac'],m:'fall',n:90},
+ 'New Year':{c:['#facc15','#ffffff','#93c5fd','#f472b6'],m:'burst',n:80},
+ 'Bhogi':{c:['#f59e0b','#ef4444','#fde68a'],m:'rise',n:70},
+ 'Sankranti':{c:['#facc15','#84cc16','#ffffff'],m:'fall',n:70},
+ 'Kanuma':{c:['#a3e635','#facc15','#ffffff'],m:'fall',n:60},
+ 'Republic Day':{c:['#ff9933','#ffffff','#138808','#93c5fd'],m:'fall',n:80},
+ 'Maha Shivaratri':{c:['#cbd5e1','#818cf8','#ffffff'],m:'twinkle',n:70},
+ 'Eid al-Fitr':{c:['#facc15','#a7f3d0','#ffffff'],m:'twinkle',n:70},
+ 'Holi':{c:['#ec4899','#f59e0b','#22c55e','#3b82f6','#a855f7'],m:'burst',n:110},
+ 'Good Friday':{c:['#d6d3d1','#a8a29e'],m:'fall',n:35},
+ 'Ugadi':{c:['#f9a8d4','#fbbf24','#86efac'],m:'fall',n:70},
+ 'Sri Rama Navami':{c:['#fb923c','#facc15','#ffffff'],m:'fall',n:70},
+ 'Hanuman Jayanti':{c:['#f97316','#ef4444','#fde68a'],m:'rise',n:70},
+ 'Bakrid':{c:['#a7f3d0','#facc15','#ffffff'],m:'twinkle',n:60},
+ 'Bonalu':{c:['#ef4444','#f97316','#facc15'],m:'rise',n:80},
+ 'Varalakshmi Vratham':{c:['#f472b6','#f59e0b','#ffffff'],m:'fall',n:70},
+ 'Independence Day':{c:['#ff9933','#ffffff','#138808'],m:'fall',n:90},
+ 'Raksha Bandhan':{c:['#f472b6','#facc15','#ffffff'],m:'fall',n:60},
+ 'Krishna Janmashtami':{c:['#60a5fa','#a78bfa','#facc15'],m:'twinkle',n:70},
+ 'Vinayaka Chavithi':{c:['#fb923c','#ef4444','#fde68a'],m:'fall',n:70},
+ 'Bathukamma':{c:['#f472b6','#facc15','#a3e635','#fb923c'],m:'fall',n:90},
+ 'Dussehra':{c:['#a78bfa','#fb923c','#facc15'],m:'burst',n:80},
+ 'Diwali':{c:['#facc15','#fb923c','#ffffff','#f472b6'],m:'burst',n:100}
+};
+let pixName='',pixParts=[],pixRAF=0;
+function pixStart(name){
+  if(name===pixName)return; pixName=name;
+  cancelAnimationFrame(pixRAF);
+  const cv=document.getElementById('pixFx'); if(!cv)return;
+  const ctx=cv.getContext('2d');
+  const cfg=PIX[name];
+  if(!cfg){ctx.clearRect(0,0,cv.width,cv.height);return}
+  const S=4; /* pixel block size: low-res canvas scaled up = pixelated */
+  function size(){cv.width=Math.ceil(innerWidth/S);cv.height=Math.ceil(innerHeight/S)}
+  size(); addEventListener('resize',size);
+  const R=(a,b)=>a+Math.random()*(b-a);
+  pixParts=Array.from({length:cfg.n},()=>({x:R(0,cv.width),y:R(0,cv.height),
+    vx:R(-.12,.12),vy:cfg.m==='rise'?R(-.45,-.15):R(.12,.4),
+    s:Math.random()<.25?2:1,c:cfg.c[(Math.random()*cfg.c.length)|0],
+    ph:R(0,6.28),life:R(40,140)}));
+  let t=0;
+  (function loop(){
+    if(pixName!==name||document.hidden){if(document.hidden)pixRAF=requestAnimationFrame(loop);return}
+    t++; ctx.clearRect(0,0,cv.width,cv.height);
+    for(const q of pixParts){
+      if(cfg.m==='burst'){q.life--;q.vy+=.006;if(q.life<0){q.x=R(0,cv.width);q.y=R(0,cv.height*.5);q.vx=R(-.5,.5);q.vy=R(-.6,.1);q.life=R(50,130)}}
+      q.x+=q.vx+Math.sin(t/28+q.ph)*.05; q.y+=q.vy;
+      if(q.y>cv.height+2){q.y=-2;q.x=R(0,cv.width)}
+      if(q.y<-3){q.y=cv.height+2;q.x=R(0,cv.width)}
+      if(q.x<-2)q.x=cv.width+2; if(q.x>cv.width+2)q.x=-2;
+      ctx.globalAlpha=cfg.m==='twinkle'?.35+.65*Math.abs(Math.sin(t/22+q.ph)):.9;
+      ctx.fillStyle=q.c; ctx.fillRect(q.x|0,q.y|0,q.s,q.s);
+    }
+    ctx.globalAlpha=1;
+    pixRAF=requestAnimationFrame(loop);
+  })();
+}
+
 function render(){
   const now=nowInfo();
   const fest=festivalFor(now._ds);
-  document.body.style.background=fest?fest.g:'';
+  document.body.style.background=fest?fest.g:'';pixStart(fest?fest.n:'');
   const fb=document.getElementById('festBanner');
   if(fest){fb.style.display='block';fb.style.background=fest.g;document.getElementById('festMsg').textContent=fest.e+' '+fest.msg;document.getElementById('festSub').textContent=now._ds+' · '+fest.n}
   else fb.style.display='none';
